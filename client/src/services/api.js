@@ -7,7 +7,7 @@ const api = axios.create({
   headers: {
     'Content-Type': 'application/json',
   },
-  timeout: 10000,
+  timeout: 45000,
 });
 
 // Interceptor to automatically attach JWT token from localStorage
@@ -26,10 +26,18 @@ api.interceptors.request.use(
 api.interceptors.response.use(
   (response) => response.data,
   (error) => {
-    const message =
-      error.response?.data?.error?.message ||
-      error.message ||
-      'An unexpected network error occurred.';
+    let message;
+    if (error.response?.data?.error?.message) {
+      message = error.response.data.error.message;
+    } else if (error.response?.status === 429) {
+      message = 'The server is temporarily rate-limited or waking up. Please wait a moment and try again.';
+    } else if (error.code === 'ECONNABORTED') {
+      message = 'Request timed out while waiting for the server to wake up. Please try again.';
+    } else if (!error.response) {
+      message = 'Cannot reach the weather server (it may be waking up, rate-limited, or blocked by a gateway).';
+    } else {
+      message = error.message || 'An unexpected network error occurred.';
+    }
     return Promise.reject(new Error(message));
   }
 );

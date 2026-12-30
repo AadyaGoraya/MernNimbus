@@ -71,12 +71,8 @@ export function WeatherProvider({ children }) {
         setWeatherData(res.data);
         setCurrentCity(city);
 
-        // Fetch curated mood playlist
-        const isDaytime = res.data.current?.isDay ?? true;
-        const mood = res.data.mood || 'clear-day';
-        fetchPlaylist(mood, isDaytime);
-
         // Log playlist listening in background (non-blocking)
+        const mood = res.data.mood || 'clear-day';
         api.post('/playlist/log', {
           mood,
           city: city.name,
@@ -90,7 +86,7 @@ export function WeatherProvider({ children }) {
     } finally {
       setIsLoading(false);
     }
-  }, [fetchPlaylist]);
+  }, []);
 
   // Initial load
   useEffect(() => {

@@ -8,6 +8,9 @@ const { generalLimiter } = require('./middleware/rateLimiter');
 
 const app = express();
 
+// Trust reverse proxy (Render / Vercel) so rate limiting uses real client IPs
+app.set('trust proxy', 1);
+
 // Security HTTP headers
 app.use(helmet());
 

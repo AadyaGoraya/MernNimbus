@@ -11,7 +11,7 @@ import { WeatherHeroSkeleton, StatChipsSkeleton } from '../components/common/Ske
 import { useWeather } from '../context/WeatherContext';
 
 export default function HomePage() {
-  const { isLoading, weatherError } = useWeather();
+  const { isLoading, weatherError, currentCity, fetchWeatherForCity } = useWeather();
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -51,7 +51,7 @@ export default function HomePage() {
             {weatherError}
           </p>
           <button
-            onClick={() => window.location.reload()}
+            onClick={() => fetchWeatherForCity(currentCity)}
             className="px-5 py-2.5 rounded-xl bg-white/20 hover:bg-white/30 text-white text-xs font-semibold"
           >
             Refresh Atmospheric Radar
