@@ -16,22 +16,41 @@ app.use(helmet());
 
 // Cross-Origin Resource Sharing
 const clientUrl = process.env.CLIENT_URL || 'http://localhost:5173';
+const extraOrigins = (process.env.ALLOWED_ORIGINS || '')
+  .split(',')
+  .map((o) => o.trim())
+  .filter(Boolean);
+const allowedOrigins = new Set([
+  clientUrl,
+  'https://mern-nimbus.vercel.app',
+  'https://aadyagoraya.github.io',
+  ...extraOrigins,
+]);
+
+function isAllowedOrigin(origin) {
+  if (!origin) return true; // mobile apps, curl, server-to-server
+  if (allowedOrigins.has(origin)) return true;
+  try {
+    const { protocol, hostname } = new URL(origin);
+    if (protocol === 'http:' && (hostname === 'localhost' || hostname === '127.0.0.1')) {
+      return true;
+    }
+    if (protocol === 'https:' && /^mern-nimbus(-[a-z0-9-]+)?\.vercel\.app$/i.test(hostname)) {
+      return true;
+    }
+  } catch {
+    return false;
+  }
+  return false;
+}
+
 app.use(
   cors({
     origin: (origin, callback) => {
-      // Allow requests with no origin (like mobile apps, curl, or dev tools)
-      if (
-        !origin ||
-        origin === clientUrl ||
-        origin.startsWith('http://localhost:') ||
-        origin.endsWith('.vercel.app') ||
-        origin.includes('vercel.app') ||
-        origin.endsWith('.github.io')
-      ) {
+      if (isAllowedOrigin(origin)) {
         callback(null, true);
       } else {
-        // Fallback allow origin with credentials for seamless deployment
-        callback(null, true);
+        callback(null, false);
       }
     },
     credentials: true,
